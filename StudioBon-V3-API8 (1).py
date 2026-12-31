@@ -3,22 +3,33 @@ from functools import partial
 import babase
 import bascenev1 as bs
 
-TEXTS = ['سلام', 'gg', 'کمک!']
+X, Y = 5, 10      # جای دکمه‌ها
+W, H = 45, 25     # اندازه‌ی دکمه‌ها
 
-class ChatTab(babase.DevConsoleTab):
-    def refresh(self):
-        for i, text in enumerate(TEXTS):
-            self.button(
-                text,
-                pos=(-200 + i * 140, 20),
-                size=(130, 45),
-                h_anchor='center',
-                call=partial(bs.chatmessage, text),
-            )
+def wrap(factory):
+    def make():
+        tab = factory()
+        original = tab.refresh
+        def refresh():
+            original()
+            for i, text in enumerate(['U', 'H', 'Sh']):
+                tab.button(
+                    text,
+                    pos=(X, Y + (2 - i) * (H + 5)),
+                    size=(W, H),
+                    h_anchor='left',
+                    label_scale=0.6,
+                    call=partial(bs.chatmessage, text),
+                )
+        tab.refresh = refresh
+        return tab
+    return make
+
+def install():
+    for entry in babase.app.devconsole.tabs:
+        entry.factory = wrap(entry.factory)
 
 # ba_meta export babase.Plugin
-class DevChat(babase.Plugin):
+class DevQuickButtons(babase.Plugin):
     def on_app_running(self):
-        babase.app.devconsole.tabs.append(
-            babase.DevConsoleTabEntry('Chat', ChatTab)
-        )
+        babase.apptimer(1.0, install)
