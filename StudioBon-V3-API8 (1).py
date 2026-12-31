@@ -24,6 +24,6 @@ class QuickTab(babase.DevConsoleTab):
 # ba_meta export babase.Plugin
 class QuickTabPlugin(babase.Plugin):
     def on_app_running(self):
-        babase.app.devconsole.tabs.insert(
-            0, babase.DevConsoleTabEntry('Quick', QuickTab)
-        )
+                babase.app.devconsole.tabs[:] = [
+            babase.DevConsoleTabEntry('Quick', QuickTab)
+                ]
